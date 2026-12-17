@@ -2,7 +2,7 @@
 
 **Les rendements observés des actions correspondent-ils à ceux prédits par le CAPM ?**
 
-Projet de finance quantitative réalisé en équipe : analyse risque-rendement de 10 actions, simulation de stratégies de portefeuille par Monte-Carlo, et restitution des résultats dans un tableau de bord web.
+Projet de finance quantitative réalisé en équipe : analyse risque-rendement de 10 actions, optimisation de portefeuille (Markowitz), simulation Monte-Carlo de stratégies d'investissement, et restitution dans un tableau de bord web.
 
 🔗 **Démo en ligne :** https://rhaniayahi-cyber.github.io/capm-dashboard/
 
@@ -10,36 +10,50 @@ Projet de finance quantitative réalisé en équipe : analyse risque-rendement d
 
 ## Démarche
 
-1. **Données** : séries de prix de 10 actions (Apple, Microsoft, Tesla, Airbus, LVMH, TotalEnergies, Air Products, Alibaba, Meta Platforms, Pharmagest), avec le SPY (S&P 500) comme référence de marché.
-2. **Traitement (Python, Pandas, NumPy)** : nettoyage des séries temporelles, calcul des rendements journaliers.
-3. **CAPM** : estimation des bêtas, construction de la Security Market Line, comparaison des rendements théoriques et observés.
-4. **Simulation Monte-Carlo (1 000 tirages)** : comparaison de trois stratégies (passive, active, mixte) à partir d'un capital initial.
+1. **Données** : cours quotidiens de 10 actions (Apple, Microsoft, Tesla, Meta, Alibaba, Airbus, LVMH, TotalEnergies, Air Products, Pharmagest) de 2020 à 2025, avec le SPY (S&P 500) comme référence de marché.
+2. **CAPM** : rendements journaliers, bêtas (covariance avec le marché / variance du marché), rendements attendus selon le CAPM, comparaison avec les rendements observés (Security Market Line).
+3. **Markowitz** : 1 000 portefeuilles aléatoires, frontière efficiente, portefeuille au ratio de Sharpe maximal et Capital Market Line.
+4. **Monte-Carlo** : 1 000 simulations par tirage des rendements historiques pour comparer quatre stratégies (passive, active, mixte, optimale) : fortune finale, probabilité de gain, probabilité et délai pour atteindre +5 %, +10 % et +15 %.
+
+## Code
+
+```bash
+pip install -r requirements.txt
+python capm_analysis.py --capital 1000 --strategy mixed
+```
+
+Le script `capm_analysis.py` affiche les tableaux de résultats et enregistre les graphiques dans `figures/`. Les données ne sont pas incluses : voir [`data/README.md`](data/README.md) pour les télécharger.
 
 ## Principaux résultats
 
-| Stratégie | Fortune moyenne finale | Probabilité de hausse | Lecture |
+Résultats du script (capital initial de 1 000 €, 1 000 simulations, graine fixée à 42) :
+
+| Stratégie | Fortune moyenne finale | Probabilité de gain | Délai moyen pour +10 % |
 |---|---|---|---|
-| Passive | 2 613,99 € | 95,4 % | La plus régulière, la moins performante |
-| Active | 4 636,94 € | 98,4 % | La plus performante, la plus exposée au risque |
-| Mixte | 3 473,08 € | 99,8 % | Le meilleur équilibre rendement / sécurité |
+| Passive (marché) | 2 671 € | 94,6 % | 169 jours |
+| Active (actions équipondérées) | 3 228 € | 97,1 % | 132 jours |
+| Mixte (50 / 50) | 2 909 € | 99,0 % | 135 jours |
+| Optimale (Markowitz) | 6 272 € | 98,1 % | 103 jours |
 
-Le tableau de bord mesure aussi la probabilité d'atteindre +5 %, +10 % et +15 %, et le temps moyen pour y parvenir.
+**À retenir :**
+- Tesla, Apple, Meta et Microsoft ont fait mieux que ce que prédit le CAPM sur la période ; Alibaba a fait moins bien.
+- La stratégie mixte offre la meilleure probabilité de gain ; le portefeuille optimal, la meilleure performance moyenne, mais il est concentré sur quelques titres (Tesla, Apple, Airbus, Meta).
+- La performance moyenne ne suffit pas pour juger une stratégie : le bon choix dépend du risque que l'investisseur est prêt à accepter.
 
-**À retenir :** la performance moyenne ne suffit pas pour juger une stratégie. Le bon choix dépend du risque que l'investisseur est prêt à accepter.
+*Le tableau de bord en ligne présente les résultats d'une version antérieure du calcul ; les chiffres ci-dessus sont reproductibles avec le script.*
 
 ## Limites
 
-Les simulations reposent sur des données historiques. Elles ne capturent pas entièrement les événements extrêmes (crises, chocs géopolitiques) et ne constituent pas une prévision de performance.
+Les simulations reposent sur les rendements passés (2020-2025, une période très favorable à la tech américaine). Elles ne capturent pas entièrement les événements extrêmes et ne constituent pas une prévision de performance. Le portefeuille « optimal » est optimisé sur ces mêmes données, ce qui surestime sa performance.
 
 ## Contenu du dépôt
 
 | Fichier | Rôle |
 |---|---|
-| `index.html` | Accueil : problématique et présentation |
-| `simulation.html` | Simulation de stratégies selon un capital initial |
-| `resultats.html` | Comparaison des stratégies et objectifs de rendement |
-| `graphiques.html` | Bêta / rendement, Security Market Line, frontière efficiente |
-| `*.png` | Graphiques produits en Python |
+| `capm_analysis.py` | Analyse complète : CAPM, Markowitz, Monte-Carlo |
+| `index.html`, `simulation.html`, `resultats.html`, `graphiques.html` | Tableau de bord web |
+| `*.png` | Graphiques |
+| `data/README.md` | Source et format des données |
 
 ## Auteure
 
